@@ -1,20 +1,21 @@
 name: Build Android APK
 on: workflow_dispatch
 
-env:
-  # 移除清华镜像，GitHub Actions 使用官方源通常更稳定
-  # 如果确实需要镜像，请替换为 https://mirrors.cernet.edu.cn/flutter 等可用地址
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: 安装 Flutter
         uses: subosito/flutter-action@v2
         with:
-          # 建议升级到 3.38.1 或更高版本以规避已知问题
           flutter-version: '3.38.1'
           channel: 'stable'
           cache: true
