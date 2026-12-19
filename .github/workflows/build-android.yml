@@ -1,0 +1,41 @@
+name: Build Android APK
+
+on: workflow_dispatch
+
+# 关键：镜像变量放在顶层，确保 Flutter SDK 安装阶段就生效
+env:
+  PUB_HOSTED_URL: https://pub.flutter-io.cn
+  FLUTTER_STORAGE_BASE_URL: https://storage.flutter-io.cn
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.0'
+          channel: 'stable'
+          cache: true          # 开启 Pub 依赖缓存，加速后续构建
+
+      - name: 查看 Flutter 版本
+        run: flutter --version
+
+      - name: 编译 APK
+        working-directory: simple_live_app   # ⚠️ 确认仓库中确实存在此子目录
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: 上传成品
+        uses: actions/upload-artifact@v4
+        with:
+          name: simple-live-apk
+          path: simple_live_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error   # 产物缺失时直接报错，避免静默失败
+          retention-days: 30
